@@ -6,3 +6,4 @@ Thumbs.db
 **/.apm/apm_modules/
 **/.apm/cache/
 **/.apm/marketplaces.lock
+__pycache__/
