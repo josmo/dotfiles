@@ -35,7 +35,6 @@ capabilities:
             add() {
               [ -e "$c/AGENTS.md" ] || return 0
               mkdir -p "$(dirname "$1")"
-              [ ! -L "$1" ] || rm -f "$1"  # agent-config 2.x linked it
               rest=$(awk -v b="$b" -v e="$e" '$0 == b { s = 1; next } $0 == e { s = 0; next } !s' "$1" 2>/dev/null || :)
               { [ -z "$rest" ] || printf '%s\n\n' "$rest"; echo "$b"; cat "$c/AGENTS.md"; echo "$e"; } > "$1.new"
               cat "$1.new" > "$1"  # keeps the file's owner
