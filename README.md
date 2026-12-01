@@ -18,6 +18,11 @@ Paths below are relative to `home/` unless they say otherwise.
 - **Remove a file:** `git rm` it. The stale symlink is pruned on the next activation.
 - Untracked and ignored files are never linked.
 
+## Checks
+
+[prek](https://github.com/j178/prek) runs `.pre-commit-config.yaml` (gitleaks, JSON/YAML,
+`zsh -n`) on commit and in CI. Enable it once per clone: `prek install`.
+
 ## Never commit
 
 Anything with a credential in it: `.npmrc`, `.netrc`, `.config/gh/hosts.yml`,

@@ -1,0 +1,24 @@
+# Run by prek (pre-commit compatible). Enable locally once: `prek install`.
+repos:
+  - repo: builtin
+    hooks:
+      - id: check-json
+      - id: check-yaml
+      - id: detect-private-key
+      - id: check-added-large-files
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+  - repo: local
+    hooks:
+      - id: zsh-syntax
+        name: zsh -n
+        entry: zsh -n
+        language: system
+        files: ^home/\.(zshrc|zprofile|zshenv)$
+      - id: py-compile
+        name: py_compile
+        entry: python3 -m py_compile
+        language: system
+        types: [python]
