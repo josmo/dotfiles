@@ -2,15 +2,13 @@ eval "$(/opt/homebrew/bin/brew shellenv)"
 # Keep nix-darwin packages ahead of Homebrew (brew shellenv prepends /opt/homebrew/bin).
 export PATH="/run/current-system/sw/bin:$PATH"
 
-export SOPS_AGE_KEY=$(tail -1 ~/.config/sops/age/keys.txt)
-launchctl setenv SOPS_AGE_KEY $SOPS_AGE_KEY
+# sops: point GUI apps (IntelliJ) at the key file, never the key. Shells find it via XDG_CONFIG_HOME.
+launchctl setenv SOPS_AGE_KEY_FILE "$HOME/.config/sops/age/keys.txt"
 export GOPATH=$HOME/Development/workspace
-export GRAALVM_HOME=/Library/Java/JavaVirtualMachines/graalvm-ce-java17-22.3.1/Contents/Home/
 export PATH=$PATH:$HOME/Library/Android/sdk/platform-tools
 export PATH=$PATH:$HOME/Development/flutter/bin
 export PATH=$PATH:$HOME/bin
 export PATH=$PATH:$HOME/.jetbrains
-export PATH=$PATH:/Library/Java/JavaVirtualMachines/graalvm-ce-java17-22.3.1/Contents/Home/bin
 export XDG_CONFIG_HOME=$HOME/.config
 export PATH="${KREW_ROOT:-$HOME/.krew}/bin:$PATH"
 alias kfilt="kubectl kfilt"
@@ -260,63 +258,25 @@ complete -C aws-sso aws-sso
 # END_AWS_SSO_CLI
 
 # Added by Antigravity
-export PATH="/Users/jhill/.antigravity/antigravity/bin:$PATH"
+export PATH="$HOME/.antigravity/antigravity/bin:$PATH"
 
 # pnpm
-export PNPM_HOME="/Users/jhill/Library/pnpm"
+export PNPM_HOME="$HOME/Library/pnpm"
 case ":$PATH:" in
   *":$PNPM_HOME:"*) ;;
   *) export PATH="$PNPM_HOME:$PATH" ;;
 esac
 # pnpm end
-export PATH="/opt/homebrew/opt/gnu-getopt/bin:$PATH"
 
-# ==========================================
-# MLX-LM Model Management for OpenCode
-# ==========================================
-
-# 1. Safety stop function
-stop_mlx() {
-    echo "Stopping any running MLX-LM servers to free up unified memory..."
-    # Suppress the kill error if no process is found
-    pkill -f "mlx_lm.server" 2>/dev/null && echo "Memory cleared." || echo "No server currently running."
-}
-
-# 2. Start Qwen 32B (The Daily Driver)
-start_qwen() {
-    stop_mlx
-    echo "Starting Qwen2.5-Coder 32B (32k context)..."
-    nohup mlx_lm.server --model mlx-community/Qwen2.5-Coder-32B-Instruct-4bit --port 8080 > /tmp/mlx_server.log 2>&1 &
-
-    echo "Server spinning up. Tailing logs..."
-    echo "(Press Ctrl+C to exit the log view. The server will keep running in the background.)"
-    sleep 2
-    tail -f /tmp/mlx_server.log
-}
-
-# 3. Start Mixtral 8x7B (The Fast Alternative)
-start_mixtral() {
-    stop_mlx
-    echo "Starting Mixtral 8x7B Instruct (32k context)..."
-    nohup mlx_lm.server --model mlx-community/Mixtral-8x7B-Instruct-v0.1-4bit --port 8080 > /tmp/mlx_server.log 2>&1 &
-
-    echo "Server spinning up. Tailing logs..."
-    echo "(Press Ctrl+C to exit the log view. The server will keep running in the background.)"
-    sleep 2
-    tail -f /tmp/mlx_server.log
-}
-
-# 4. Start Llama 3.1 70B (The Heavyweight)
-start_llama() {
-    stop_mlx
-    echo "Starting Llama 3.1 70B (8k context limit)..."
-    echo "WARNING: This will consume ~48GB of RAM. Close Docker/heavy browsers if possible."
-    nohup mlx_lm.server --model mlx-community/Meta-Llama-3.1-70B-Instruct-4bit --port 8080 > /tmp/mlx_server.log 2>&1 &
-
-    echo "Server spinning up. Tailing logs..."
-    echo "(Press Ctrl+C to exit the log view. The server will keep running in the background.)"
-    sleep 2
-    tail -f /tmp/mlx_server.log
+# MLX-LM server for OpenCode on :8080. Models used before:
+#   mlx-community/Qwen2.5-Coder-32B-Instruct-4bit, mlx-community/Mixtral-8x7B-Instruct-v0.1-4bit,
+#   mlx-community/Meta-Llama-3.1-70B-Instruct-4bit (~48GB RAM, 8k context)
+stop_mlx() { pkill -f mlx_lm.server && echo stopped || echo 'not running'; }
+mlx_start() {
+  [[ -n "$1" ]] || { echo "usage: mlx_start <hf-model>" >&2; return 1; }
+  stop_mlx
+  nohup mlx_lm.server --model "$1" --port 8080 > /tmp/mlx_server.log 2>&1 &
+  sleep 2; tail -f /tmp/mlx_server.log
 }
 
 
