@@ -5,12 +5,16 @@ Shell, git, editor, and tool config for my Mac. Linked into `$HOME` by
 
 ## How linking works
 
-The activation script runs `git ls-files` in this repo and symlinks every
-tracked path that starts with a dot, except `.gitignore`, to the same path
-under `$HOME`. Nested paths like `.config/direnv/direnvrc` are linked as
-individual files, never whole directories, so caches and tokens stay out of git.
+`home/` mirrors `$HOME`. The activation script runs `git ls-files` in `home/` and symlinks
+every tracked path to the same path under `$HOME`. Nested paths like
+`home/.config/direnv/direnvrc` are linked as individual files, never whole directories, so
+caches and tokens stay out of git. Everything outside `home/` (README, CI, `.gitignore`) is
+repo plumbing and never linked. Paths matching a glob in `.dotfiles-copy` are copied instead.
 
-- **Add a file:** put it at the path it should have under `$HOME`, then `git add` it.
+Paths below are relative to `home/` unless they say otherwise.
+
+- **Add a file:** put it under `home/` at the path it should have under `$HOME`, then
+  `git add` it, or run `dot-adopt ~/path/to/file`.
 - **Remove a file:** `git rm` it. The stale symlink is pruned on the next activation.
 - Untracked and ignored files are never linked.
 

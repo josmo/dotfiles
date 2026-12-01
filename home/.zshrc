@@ -134,7 +134,7 @@ function kall {
   done
 }
 
-# Move a file from $HOME into the dotfiles repo ($DOTFILES, set by nix-darwin) at the
+# Move a file from $HOME into the dotfiles repo ($DOTFILES/home, set by nix-darwin) at the
 # same relative path, symlink it back, and stage it. Usage: dot-adopt ~/.config/foo/bar.toml
 dot-adopt() {
   [[ -n "$DOTFILES" && -d "$DOTFILES/.git" ]] || { echo "DOTFILES is unset or not a git checkout" >&2; return 1; }
@@ -143,15 +143,14 @@ dot-adopt() {
     f="${f:a}"                       # absolute path, symlinks left alone
     rel="${f#$HOME/}"
     [[ "$rel" == /* ]]   && { echo "not under \$HOME: $f" >&2; return 1; }
-    [[ "$rel" != .* ]]   && { echo "only dotfiles get linked: $rel" >&2; return 1; }
     [[ -L "$f" ]]        && { echo "already a symlink: $f" >&2; return 1; }
     [[ -f "$f" ]]        || { echo "not a regular file: $f" >&2; return 1; }
     grep -qiE 'token|secret|password|api_key|private' "$f" &&
       echo "warning: $rel may contain a credential, review before committing" >&2
-    mkdir -p "$DOTFILES/${rel:h}"
-    mv "$f" "$DOTFILES/$rel"
-    ln -s "$DOTFILES/$rel" "$f"
-    git -C "$DOTFILES" add "$rel"
+    mkdir -p "$DOTFILES/home/${rel:h}"
+    mv "$f" "$DOTFILES/home/$rel"
+    ln -s "$DOTFILES/home/$rel" "$f"
+    git -C "$DOTFILES" add "home/$rel"
     echo "adopted $rel"
   done
 }
