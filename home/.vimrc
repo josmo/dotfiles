@@ -1,6 +1,5 @@
 syntax on               " enable syntax highlighting
 set cursorline          " highlight the current line
-" set ruler             " show line number in bar
 set nobackup            " don't create pointless backup files; Use VCS instead
 set autoread            " watch for file changes
 set number              " show line numbers
@@ -9,10 +8,7 @@ set showmode            " show INSERT, VISUAL, etc. mode
 set showmatch           " show matching brackets
 set smarttab            " better backspace and tab functionality
 set scrolloff=5         " show at least 5 lines above/below
-filetype on             " enable filetype detection
-filetype plugin on      " enable filetype-specific plugins
-" colorscheme cobalt      " requires cobalt.vim to be in ~/.vim/colors
-
+filetype plugin indent on  " filetype detection, plugins and indent rules
 
 " tabs and indenting
 set expandtab           " spaces instead of tabs
@@ -25,7 +21,6 @@ set visualbell          " but leave on a visual bell
 
 " search
 set hlsearch            " highlighted search results
-set showmatch           " show matching bracket
 
 " clipboard
 set clipboard=unnamed   " allow yy, etc. to interact with OS X clipboard
