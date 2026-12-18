@@ -1,7 +1,7 @@
 *~
 .DS_Store
 
-# JetBrains IDEs
+# JetBrains IDEs. To share settings in a repo, add them once: git add -f .idea/runConfigurations
 .idea/
 *.iws
 
