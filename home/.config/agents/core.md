@@ -36,7 +36,7 @@ Source of truth for engineering practices, by area. **Keep it simple, easy to un
 ## 🚢 Platform
 
 * **Kubernetes:** EKS, GKE; switch contexts with `kubie`.
-* **CI/CD:** GitHub Actions.
+* **CI/CD:** GitHub Actions. Pin actions by SHA, `persist-credentials: false`, pass step outputs through `env:`; zizmor + actionlint in pre-commit.
 * **Supply chain:** Scan everything with Trivy; sign images with Cosign.
 * **Dependencies:** Renovate keeps the stack current; review its PRs for breaking changes only.
 * **Agent packages (APM):** Keep global installs to daily drivers and add domain packs per project. Pin hook-heavy packages; `.apm/scripts/sync-claude-settings.py` repairs their hooks after each install.
@@ -45,6 +45,7 @@ Source of truth for engineering practices, by area. **Keep it simple, easy to un
 
 * **Languages:** Go, Node.js, Java, Rust.
 * **Commits:** Conventional Commits, released with `release-please`.
+* **No AI attribution:** Commits, PRs, issues and comments carry no reference to AI help (no `Co-Authored-By`, session links, or "generated with" lines for Claude, Gemini or any other AI) unless the user explicitly asks for one.
 * **Packaging:** `fpm`.
 * **Spec over implementation:** When a published spec exists, conform to it rather than to a reference implementation's observed behaviour; record the differences.
 
