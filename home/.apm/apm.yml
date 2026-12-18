@@ -33,8 +33,8 @@ dependencies:
     # HEAD can change hook layout. APM 0.39+ installs it as a native Claude plugin.
     - mksglu/context-mode/plugins/claude-code#a0e429558100c41fba1bb91be852da23c3423a90
     # --- ponytail: smallest-working-solution mode. APM parks it as a native plugin (it ships
-    # userConfig), so its loose Claude hooks need fix-apm-hooks.py (they read CLAUDE_PLUGIN_ROOT); OpenCode loads @dietrichgebert/ponytail
-    # via opencode.json, and Antigravity runs a SessionStart shim in .gemini/config/plugins/ponytail/.
+    # userConfig), so its loose Claude hooks need sync-claude-settings.py (they read
+    # CLAUDE_PLUGIN_ROOT); OpenCode loads @dietrichgebert/ponytail via opencode.json, and Antigravity runs a SessionStart shim in .gemini/config/plugins/ponytail/.
     # Its status-line band only works natively in Claude Code.
     - DietrichGebert/ponytail#v5.3.3
 
@@ -88,17 +88,17 @@ dependencies:
   mcp: []
 includes: auto
 scripts: {}
-# APM rewrites ~/.claude/settings.json's hooks on every install and update, so fix-apm-hooks.py
-# repairs ponytail's hooks and drops stale ones each time (see its docstring).
+# APM rewrites ~/.claude/settings.json on every install and update, so sync-claude-settings.py
+# merges ~/.claude/settings.common.json back over it and repairs the hooks (see its docstring).
 # Enable once per machine: `cd ~/.apm && apm lifecycle trust`.
 lifecycle:
   post-install:
   - type: command
-    description: Repair APM-written hooks for ponytail and drop stale ones
-    command: python3 ~/.apm/scripts/fix-apm-hooks.py
+    description: Merge settings.common.json and repair APM-written hooks
+    command: python3 ~/.apm/scripts/sync-claude-settings.py
     timeoutSec: 30
   post-update:
   - type: command
-    description: Repair APM-written hooks for ponytail and drop stale ones
-    command: python3 ~/.apm/scripts/fix-apm-hooks.py
+    description: Merge settings.common.json and repair APM-written hooks
+    command: python3 ~/.apm/scripts/sync-claude-settings.py
     timeoutSec: 30

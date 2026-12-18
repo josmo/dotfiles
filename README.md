@@ -68,6 +68,12 @@ Antigravity and `sandbox` once:
 Instructions are a few markdown files every agent reads directly, so a package manager adds
 nothing.
 
+**Claude settings:** `~/.claude/settings.json` isn't linked: APM and Claude Code both write to
+it. Common settings go in `.claude/settings.common.json` instead, and `sync-claude-settings.py`
+(an APM lifecycle script, so it runs on every `darwin-rebuild switch`) merges them over it,
+winning on their keys. Keys APM manages (`hooks`, `enabledPlugins`, `extraKnownMarketplaces`)
+stay out of it.
+
 **Domain packs per repo:** the global `.apm/apm.yml` holds daily drivers only. In a repo, ask
 the agent to "set up apm for this repo": the `apm-repo-setup` skill (in
 `.apm/packages/josmo-skills`) proposes pinned domain packs and commits the repo's `apm.yml`.

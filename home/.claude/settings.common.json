@@ -1,0 +1,16 @@
+{
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
+  "env": {
+    "SG_AGENTIC_CLI_PATH": "/opt/homebrew/bin/claude",
+    "SECURITY_REVIEW_MODEL": "claude-sonnet-5-5"
+  },
+  "model": "opus",
+  "remoteControlAtStartup": true,
+  "switchModelsOnFlag": true,
+  "tui": "fullscreen",
+  "voiceEnabled": false
+}
