@@ -4,12 +4,10 @@ export PATH="/run/current-system/sw/bin:$PATH"
 
 # sops: point GUI apps (IntelliJ) at the key file, never the key. Shells find it via XDG_CONFIG_HOME.
 launchctl setenv SOPS_AGE_KEY_FILE "$HOME/.config/sops/age/keys.txt"
-export GOPATH=$HOME/Development/workspace
 export PATH=$PATH:$HOME/Library/Android/sdk/platform-tools
 export PATH=$PATH:$HOME/Development/flutter/bin
 export PATH=$PATH:$HOME/bin
 export PATH=$PATH:$HOME/.jetbrains
-export XDG_CONFIG_HOME=$HOME/.config
 export PATH="${KREW_ROOT:-$HOME/.krew}/bin:$PATH"
 alias kfilt="kubectl kfilt"
 eval "$(fnm env --use-on-cd)"
