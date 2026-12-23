@@ -24,6 +24,7 @@ import glob
 import json
 import os
 import re
+import shutil
 
 PONYTAIL_ROOT = os.path.expanduser("~/.apm/apm_modules/dietrichgebert/ponytail")
 # A script path in a hook command, e.g. python3 "/Users/x/.claude/hooks/pkg/hooks/stop.py"
@@ -50,24 +51,41 @@ def missing_script(command):
 
 
 def repair_hooks(hooks):
+    """Repairs hooks in place: ponytail paths, then missing scripts, then duplicates.
+
+    >>> import contextlib, io
+    >>> raw = {"command": "node -e 'process.env.CLAUDE_PLUGIN_ROOT /*ponytail*/'"}
+    >>> fixed = {"command": raw["command"].replace("process.env.CLAUDE_PLUGIN_ROOT", repr(PONYTAIL_ROOT))}
+    >>> gone, ok = {"command": 'python3 "/gone/a.py"'}, {"command": "echo ok"}
+    >>> hooks = {"Stop": [{"hooks": [gone, ok]}, {"hooks": [gone]}], "PreToolUse": [{"hooks": [gone]}],
+    ...          "SessionStart": [{"hooks": [fixed.copy()]}, {"hooks": [raw]}]}
+    >>> with contextlib.redirect_stdout(io.StringIO()):
+    ...     repair_hooks(hooks)
+    >>> hooks == {"Stop": [{"hooks": [ok]}], "SessionStart": [{"hooks": [fixed]}]}
+    True
+    """
     for event in list(hooks):
         kept, seen = [], set()
         for entry in hooks[event]:
-            commands = [h.get("command", "") for h in entry.get("hooks", [])]
+            commands = []
+            for h in list(entry.get("hooks", [])):
+                command = h.get("command", "")
+                if "ponytail" in command and "process.env.CLAUDE_PLUGIN_ROOT" in command:
+                    command = h["command"] = command.replace("process.env.CLAUDE_PLUGIN_ROOT", repr(PONYTAIL_ROOT))
+                    print(f"pointed {event} ponytail hook at {PONYTAIL_ROOT}")
+                missing = missing_script(command)
+                if missing:
+                    entry["hooks"].remove(h)
+                    print(f"dropped {event} hook for missing {missing}")
+                else:
+                    commands.append(command)
+            if entry.get("hooks") == []:
+                continue
             key = json.dumps([entry.get("matcher"), commands])
             if key in seen:
                 print(f"dropped duplicate {event} hook")
                 continue
             seen.add(key)
-            missing = [missing_script(c) for c in commands]
-            if missing and all(missing):
-                print(f"dropped {event} hook for missing {missing[0]}")
-                continue
-            for h in entry.get("hooks", []):
-                command = h.get("command", "")
-                if "ponytail" in command and "process.env.CLAUDE_PLUGIN_ROOT" in command:
-                    h["command"] = command.replace("process.env.CLAUDE_PLUGIN_ROOT", repr(PONYTAIL_ROOT))
-                    print(f"pointed {event} ponytail hook at {PONYTAIL_ROOT}")
             kept.append(entry)
         if kept:
             hooks[event] = kept
@@ -109,6 +127,28 @@ def load(path):
         return {}
 
 
+def save(path, settings):
+    """Writes settings to path in one step, so a crash midway leaves the old file whole.
+
+    >>> import contextlib, tempfile
+    >>> path = tempfile.mkdtemp() + "/s.json"
+    >>> save(path, {"a": 1}); os.chmod(path, 0o600)
+    >>> with contextlib.suppress(TypeError):
+    ...     save(path, {"a": object()})
+    >>> load(path)
+    {'a': 1}
+    >>> save(path, {"a": 2}); load(path), oct(os.stat(path).st_mode & 0o777)
+    ({'a': 2}, '0o600')
+    """
+    tmp = path + ".tmp"
+    with open(tmp, "w") as f:
+        if os.path.exists(path):
+            shutil.copymode(path, tmp)
+        json.dump(settings, f, indent=2)
+        f.write("\n")
+    os.replace(tmp, path)
+
+
 def main():
     path = os.path.expanduser("~/.claude/settings.json")
     settings = load(path)
@@ -116,9 +156,7 @@ def main():
     merge(settings, load(os.path.expanduser("~/.claude/settings.common.json")))
     repair_hooks(settings.get("hooks", {}))
     if json.dumps(settings) != before:
-        with open(path, "w") as f:
-            json.dump(settings, f, indent=2)
-            f.write("\n")
+        save(path, settings)
         print(f"updated {path}")
     link_skills(os.path.expanduser("~/.agents/skills"), os.path.expanduser("~/.claude/skills"))
 

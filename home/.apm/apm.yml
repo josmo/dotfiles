@@ -11,10 +11,10 @@ targets:
 dependencies:
   apm:
     # --- superpowers (obra) ---
-    - obra/superpowers
+    - obra/superpowers#22f0b463e7a5e579904dd6211a520321035526f7  # v7.0.2
     # --- anthropics/claude-plugins-official ---
     - anthropics/claude-plugins-official/plugins/frontend-design
-    - anthropics/claude-plugins-official/plugins/security-guidance
+    - anthropics/claude-plugins-official/plugins/security-guidance#0fbfda5a91f4adc311daca25acc99132f40f0b6e  # v2.0.21
     - anthropics/claude-plugins-official/plugins/claude-md-management
     - anthropics/claude-plugins-official/plugins/pr-review-toolkit
     - anthropics/claude-plugins-official/plugins/claude-code-setup

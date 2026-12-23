@@ -10,6 +10,14 @@ repos:
     rev: v8.30.1
     hooks:
       - id: gitleaks
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.12
+    hooks:
+      - id: actionlint
+  - repo: https://github.com/zizmorcore/zizmor-pre-commit
+    rev: v1.33.1
+    hooks:
+      - id: zizmor
   - repo: local
     hooks:
       - id: zsh-syntax
@@ -17,8 +25,8 @@ repos:
         entry: zsh -n
         language: system
         files: ^home/\.(zshrc|zprofile|zshenv)$
-      - id: py-compile
-        name: py_compile
-        entry: python3 -m py_compile
+      - id: doctest
+        name: doctest
+        entry: python3 -m doctest
         language: system
         types: [python]

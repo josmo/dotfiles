@@ -21,7 +21,7 @@ Paths below are relative to `home/` unless they say otherwise.
 ## Checks
 
 [prek](https://github.com/j178/prek) runs `.pre-commit-config.yaml` (gitleaks, JSON/YAML,
-`zsh -n`) on commit and in CI. Enable it once per clone: `prek install`.
+actionlint, zizmor, `zsh -n`, Python doctests) on commit and in CI. Enable it once per clone: `prek install`.
 
 ## Never commit
 

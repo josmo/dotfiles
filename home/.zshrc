@@ -45,12 +45,17 @@ dot-adopt() {
     [[ "$rel" == /* ]]   && { echo "not under \$HOME: $f" >&2; return 1; }
     [[ -L "$f" ]]        && { echo "already a symlink: $f" >&2; return 1; }
     [[ -f "$f" ]]        || { echo "not a regular file: $f" >&2; return 1; }
+    [[ -e "$DOTFILES/home/$rel" || -L "$DOTFILES/home/$rel" ]] &&
+      { echo "already in the repo: home/$rel" >&2; return 1; }
+    git -C "$DOTFILES" check-ignore -q "home/$rel" &&
+      { echo "ignored by git: home/$rel" >&2; return 1; }
     grep -qiE 'token|secret|password|api_key|private' "$f" &&
       echo "warning: $rel may contain a credential, review before committing" >&2
-    mkdir -p "$DOTFILES/home/${rel:h}"
-    mv "$f" "$DOTFILES/home/$rel"
-    ln -s "$DOTFILES/home/$rel" "$f"
-    git -C "$DOTFILES" add "home/$rel"
+    mkdir -p "$DOTFILES/home/${rel:h}" &&
+      mv "$f" "$DOTFILES/home/$rel" &&
+      ln -s "$DOTFILES/home/$rel" "$f" &&
+      git -C "$DOTFILES" add "home/$rel" ||
+      { echo "failed to adopt $rel" >&2; return 1; }
     echo "adopted $rel"
   done
 }
@@ -169,16 +174,3 @@ case ":$PATH:" in
   *) export PATH="$PNPM_HOME:$PATH" ;;
 esac
 # pnpm end
-
-# MLX-LM server for OpenCode on :8080. Models used before:
-#   mlx-community/Qwen2.5-Coder-32B-Instruct-4bit, mlx-community/Mixtral-8x7B-Instruct-v0.1-4bit,
-#   mlx-community/Meta-Llama-3.1-70B-Instruct-4bit (~48GB RAM, 8k context)
-stop_mlx() { pkill -f mlx_lm.server && echo stopped || echo 'not running'; }
-mlx_start() {
-  [[ -n "$1" ]] || { echo "usage: mlx_start <hf-model>" >&2; return 1; }
-  stop_mlx
-  nohup mlx_lm.server --model "$1" --port 8080 > /tmp/mlx_server.log 2>&1 &
-  sleep 2; tail -f /tmp/mlx_server.log
-}
-
-
