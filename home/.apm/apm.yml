@@ -32,9 +32,9 @@ dependencies:
     # --- context-mode v2: the Claude plugin lives in plugins/claude-code. Pinned because
     # HEAD can change hook layout. APM 0.39+ installs it as a native Claude plugin.
     - mksglu/context-mode/plugins/claude-code#a0e429558100c41fba1bb91be852da23c3423a90
-    # --- ponytail: smallest-working-solution mode. APM parks it as a native plugin (it ships
-    # userConfig), so its loose Claude hooks need sync-claude-settings.py (they read
-    # CLAUDE_PLUGIN_ROOT); OpenCode loads @dietrichgebert/ponytail via opencode.json, and Antigravity runs a SessionStart shim in .gemini/config/plugins/ponytail/.
+    # --- ponytail: smallest-working-solution mode. APM parks it for Claude (it ships
+    # userConfig): no native plugin and no skills in ~/.claude/skills. sync-claude-settings.py links
+    # the skills and repairs its loose hooks (they read CLAUDE_PLUGIN_ROOT). OpenCode loads @dietrichgebert/ponytail via opencode.json, and Antigravity runs a SessionStart shim in .gemini/config/plugins/ponytail/.
     # Its status-line band only works natively in Claude Code.
     - DietrichGebert/ponytail#v5.3.3
 

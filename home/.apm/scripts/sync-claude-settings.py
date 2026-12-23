@@ -1,22 +1,26 @@
 #!/usr/bin/env python3
-"""Keeps ~/.claude/settings.json in step with the dotfiles after APM rewrites it.
+"""Keeps ~/.claude in step with the dotfiles after APM rewrites it.
 
 settings.json stays a real file: APM rewrites its hooks, plugins and marketplaces on every install
 and update, and Claude Code writes to it too. So this runs as an APM lifecycle script (see
-`lifecycle:` in apm.yml) and does two things:
+`lifecycle:` in apm.yml) and does three things:
 
 1. Merges ~/.claude/settings.common.json (tracked in the dotfiles) over it. Objects merge key by
    key and the common file wins; any other value, lists included, is replaced whole.
 2. Repairs the hooks APM writes:
-   - ponytail: APM parks it (it ships userConfig), so it stays a loose install. Its hook commands
+   - ponytail: APM parks it for Claude (it ships userConfig), so it isn't a native plugin and only
+     its loose hooks remain. The hook commands
      read `process.env.CLAUDE_PLUGIN_ROOT` inside `node -e`, which APM can't rewrite and Claude
      Code only sets for native plugins. Point them at apm_modules.
    - Removed or replaced packages: APM deletes their hook scripts but leaves the hooks, and a
      missing script fails every call (python exits 2, which blocks the tool). Drop hooks whose
      script file is gone, and exact duplicates.
+3. Links ponytail's skills into ~/.claude/skills: a parked plugin gets none there, only in
+   ~/.agents/skills. Remove this once APM installs ponytail as a native plugin.
 
 Every path comes from $HOME, so `HOME=/tmp/x sync-claude-settings.py` tries it on copies.
 """
+import glob
 import json
 import os
 import re
@@ -71,6 +75,32 @@ def repair_hooks(hooks):
             del hooks[event]
 
 
+def link_skills(source, target):
+    """Links each ponytail skill in source into target; real files there are left alone.
+
+    >>> import tempfile
+    >>> tmp = tempfile.mkdtemp(); src, dst = tmp + "/src", tmp + "/dst"
+    >>> os.makedirs(src + "/ponytail"); os.makedirs(src + "/other"); os.makedirs(dst + "/ponytail-own")
+    >>> os.makedirs(src + "/ponytail-own"); os.symlink(src + "/gone", dst + "/ponytail-gone")
+    >>> link_skills(src, dst)
+    unlinked missing skill ponytail-gone
+    linked skill ponytail
+    >>> link_skills(src, dst)
+    >>> sorted(os.listdir(dst)), os.path.islink(dst + "/ponytail-own")
+    (['ponytail', 'ponytail-own'], False)
+    """
+    os.makedirs(target, exist_ok=True)
+    for link in sorted(glob.glob(f"{target}/ponytail*")):
+        if os.path.islink(link) and not os.path.exists(link):
+            os.unlink(link)
+            print(f"unlinked missing skill {os.path.basename(link)}")
+    for skill in sorted(glob.glob(f"{source}/ponytail*")):
+        link = os.path.join(target, os.path.basename(skill))
+        if not os.path.lexists(link):
+            os.symlink(skill, link)
+            print(f"linked skill {os.path.basename(skill)}")
+
+
 def load(path):
     try:
         with open(path) as f:
@@ -90,6 +120,7 @@ def main():
             json.dump(settings, f, indent=2)
             f.write("\n")
         print(f"updated {path}")
+    link_skills(os.path.expanduser("~/.agents/skills"), os.path.expanduser("~/.claude/skills"))
 
 
 if __name__ == "__main__":
