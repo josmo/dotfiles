@@ -2,28 +2,19 @@ eval "$(/opt/homebrew/bin/brew shellenv)"
 # Keep nix-darwin packages ahead of Homebrew (brew shellenv prepends /opt/homebrew/bin).
 export PATH="/run/current-system/sw/bin:$PATH"
 
-# sops: point GUI apps (IntelliJ) at the key file, never the key. Shells find it via XDG_CONFIG_HOME.
-launchctl setenv SOPS_AGE_KEY_FILE "$HOME/.config/sops/age/keys.txt"
-export PATH=$PATH:$HOME/Library/Android/sdk/platform-tools
-export PATH=$PATH:$HOME/Development/flutter/bin
-export PATH=$PATH:$HOME/bin
-export PATH=$PATH:$HOME/.jetbrains
-export PATH="${KREW_ROOT:-$HOME/.krew}/bin:$PATH"
-alias kfilt="kubectl kfilt"
+# PATH, theme and aliases for this person; loads before oh-my-zsh, which reads the theme.
+[[ -r ~/.config/personal/zshrc ]] && source ~/.config/personal/zshrc
 eval "$(fnm env --use-on-cd)"
 
 # TODO: Fix long term to completion-dependent directories permissions
 ZSH_DISABLE_COMPFIX="true"
 
 export ZSH="$HOME/.oh-my-zsh"
-ZSH_THEME="robbyrussell"
 plugins=(git colored-man-pages colorize gh virtualenv pip python brew macos docker kubectl helm aws fzf npm gradle)
 source $ZSH/oh-my-zsh.sh
 
 # SourceGit only opens a repo when given a path; default to the current dir like Sourcetree's stree did
 function stree { sourcegit "${${1:-$PWD}:A}" &>/dev/null &! }
-alias vim="nvim"
-alias vi="nvim"
 
 # List every namespaced resource (except events) in a namespace. Usage: kall <namespace>
 function kall {
@@ -162,9 +153,6 @@ compdef __aws_sso_profile_complete aws-sso-profile
 complete -C aws-sso aws-sso
 
 # END_AWS_SSO_CLI
-
-# Added by Antigravity
-export PATH="$HOME/.antigravity/antigravity/bin:$PATH"
 
 # pnpm
 export PNPM_HOME="$HOME/Library/pnpm"

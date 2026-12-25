@@ -5,8 +5,8 @@ settings.json stays a real file: APM rewrites its hooks, plugins and marketplace
 and update, and Claude Code writes to it too. So this runs as an APM lifecycle script (see
 `lifecycle:` in apm.yml) and does three things:
 
-1. Merges ~/.claude/settings.common.json (tracked in the dotfiles) over it. Objects merge key by
-   key and the common file wins; any other value, lists included, is replaced whole.
+1. Merges ~/.config/personal/claude.json (tracked in the dotfiles) over it. Objects merge key by
+   key and claude.json wins; any other value, lists included, is replaced whole.
 2. Repairs the hooks APM writes:
    - ponytail: APM parks it for Claude (it ships userConfig), so it isn't a native plugin and only
      its loose hooks remain. The hook commands
@@ -153,7 +153,7 @@ def main():
     path = os.path.expanduser("~/.claude/settings.json")
     settings = load(path)
     before = json.dumps(settings)
-    merge(settings, load(os.path.expanduser("~/.claude/settings.common.json")))
+    merge(settings, load(os.path.expanduser("~/.config/personal/claude.json")))
     repair_hooks(settings.get("hooks", {}))
     if json.dumps(settings) != before:
         save(path, settings)

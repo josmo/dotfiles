@@ -2,4 +2,5 @@ This file is public (dotfiles). Personal or private notes go in ~/.claude/CLAUDE
 
 @~/.config/agents/core.md
 @~/.config/agents/host.md
+@~/.config/personal/agents.md
 @~/.claude/CLAUDE.private.md

@@ -18,6 +18,49 @@ Paths below are relative to `home/` unless they say otherwise.
 - **Remove a file:** `git rm` it. The stale symlink is pruned on the next activation.
 - Untracked and ignored files are never linked.
 
+## Make it yours
+
+Everything tied to one person is in `home/.config/personal/`. The shared files load it from there,
+so most changes stay in that folder.
+
+1. **Fork and clone** the repo.
+2. **Replace the files in `home/.config/personal/`** with your own values:
+
+   | File | What to change |
+   |------|----------------|
+   | `gitconfig` | Your name, email and signing key. Not signing with 1Password? Delete `[commit]`, `[gpg]` and `[gpg "ssh"]`. Delete the `includeIf` block and `gitlab-apkudo.inc`, or use them for your own work email |
+   | `zshenv` | Your `GOPATH` |
+   | `zshrc` | Your `PATH` folders, aliases and oh-my-zsh theme. Delete the lines for tools you don't use |
+   | `agents.md` | The orgs you own, your clouds and your style, for coding agents. Keep the `trigger: always_on` header |
+   | `claude.json` | Your Claude Code settings. They override `~/.claude/settings.json` each time APM installs or updates |
+   | `smolbento.toml`, `secrets.toml` | Your 1Password socket path and secret reference (never the secret itself) |
+
+3. **Edit these in place**, since they can't load a personal file:
+   - `home/.apm/apm.yml` and `home/.apm/marketplaces.json`: agent packages and where they come from
+   - `home/.config/opencode/opencode.json`: OpenCode plugins and models
+   - `home/.config/agents/host.md`: tool preferences for your machine
+   - `home/.sbxenv.yaml`: sandbox kits
+   - `plugins=(…)` in `home/.zshrc`: oh-my-zsh plugins
+4. **Remove what you don't use** with `git rm`, for example `home/.tmux.conf`.
+5. **Link it.** With nix-darwin, use the config linked at the top. Without it, run this from the repo
+   root. It never overwrites: a file you already have is reported or skipped, so move it away first
+   and run it again.
+
+   ```bash
+   (cd home && git ls-files | while read -r f; do
+     mkdir -p "$HOME/$(dirname "$f")"
+     case $f in  # same paths as .dotfiles-copy
+       .apm/*|.config/opencode/opencode.json|.config/sandbox/kits/*) cp -n "$f" "$HOME/$f" ;;
+       *) ln -s "$PWD/$f" "$HOME/$f" ;;
+     esac
+   done)
+   ```
+
+6. **Check it** in a new shell: `git config user.email` should print your email.
+
+The shell config expects an Apple Silicon Mac with Homebrew, oh-my-zsh, fnm, jenv and
+[fzf-tab-completion](https://github.com/lincheney/fzf-tab-completion).
+
 ## Checks
 
 [prek](https://github.com/j178/prek) runs `.pre-commit-config.yaml` (gitleaks, JSON/YAML,
@@ -38,7 +81,7 @@ in `.config/agents/`:
 | `core.md` | Practices by area (principles, flow, infrastructure, platform, development, product), repo modes, and the keep-current rule | Every agent, on the Mac and in sandboxes |
 | `host.md` | Tool preferences for this Mac (MCP servers) | Agents on the Mac |
 
-`core.md` names the owned orgs (`pelotech`, `josmo`), where agents improve as they go. Every
+`.config/personal/agents.md` names the owned orgs, where agents improve as they go. Every
 other repo (including forks) is treated as a client repo: match its patterns and suggest
 improvements. Agents propose edits to these files when they spot a gap, and only make them
 when asked or approved.
@@ -49,10 +92,10 @@ Each agent is pointed at them its own way:
 - **OpenCode:** the `instructions` list in `.config/opencode/opencode.json`.
 - **Antigravity:** symlinks in `.gemini/config/rules/`. Antigravity doesn't follow `@`
   imports, and loads a rule only with `trigger: always_on` frontmatter, which is why
-  `core.md` and `host.md` start with it.
+  `core.md`, `host.md` and `personal/agents.md` start with it.
 - **[`sandbox`](https://github.com/josmo/nix-darwin-config/tree/main/sandbox):** joins every
   `.md` in `.config/sandbox/instructions/`, in name order, after its own sandbox notes:
-  `10-core.md` (a symlink to `core.md`) and `20-host.md` (host tools that aren't in the VM).
+  `10-core.md` and `15-personal.md` (symlinks to `core.md` and `personal/agents.md`), and `20-host.md` (host tools that aren't in the VM).
   `host.md` stays out. Its environment is `.sbxenv.yaml` (read by `bento env run` from `~/`),
   with the agent-config kit in `.config/sandbox/kits/` (copied, not linked: see
   `.dotfiles-copy`).
@@ -69,7 +112,7 @@ Instructions are a few markdown files every agent reads directly, so a package m
 nothing.
 
 **Claude settings:** `~/.claude/settings.json` isn't linked: APM and Claude Code both write to
-it. Common settings go in `.claude/settings.common.json` instead, and `sync-claude-settings.py`
+it. Your settings go in `.config/personal/claude.json` instead, and `sync-claude-settings.py`
 (an APM lifecycle script, so it runs on every `darwin-rebuild switch`) merges them over it,
 winning on their keys. Keys APM manages (`hooks`, `enabledPlugins`, `extraKnownMarketplaces`)
 stay out of it.

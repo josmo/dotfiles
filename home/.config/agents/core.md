@@ -1,7 +1,7 @@
 ---
 trigger: always_on
 ---
-# 🌐 Home Ops
+# Engineering Practices
 
 Source of truth for engineering practices, by area. **Keep it simple, easy to understand, and concise.**
 
@@ -28,7 +28,6 @@ Source of truth for engineering practices, by area. **Keep it simple, easy to un
 
 ## 🏗 Infrastructure
 
-* **Clouds:** AWS (AL2023), GCP. Authenticate via `aws-sso-cli`.
 * **IaC:** Terraform; images built with Packer.
 * **Hardening:** OpenSCAP baked into the AMI process.
 * **Networking:** `nftables` for routing logic.
@@ -45,7 +44,6 @@ Source of truth for engineering practices, by area. **Keep it simple, easy to un
 
 * **Languages:** Go, Node.js, Java, Rust.
 * **Commits:** Conventional Commits, released with `release-please`.
-* **No AI attribution:** Commits, PRs, issues and comments carry no reference to AI help (no `Co-Authored-By`, session links, or "generated with" lines for Claude, Gemini or any other AI) unless the user explicitly asks for one.
 * **Packaging:** `fpm`.
 * **Spec over implementation:** When a published spec exists, conform to it rather than to a reference implementation's observed behaviour; record the differences.
 
@@ -67,13 +65,9 @@ Source of truth for engineering practices, by area. **Keep it simple, easy to un
 
 Repo mode decides how strictly the practices above apply.
 
-* **Owned repos** (`pelotech`, `josmo` orgs, excluding forks of others' projects): Improve as you go — fix stale patterns, upgrade, refactor toward these practices, and say what changed.
+* **Owned repos** (orgs listed in `~/.config/personal/agents.md`, excluding forks of others' projects): Improve as you go — fix stale patterns, upgrade, refactor toward these practices, and say what changed.
 * **Everything else** (client, forked, and unknown repos): Match the repo's existing patterns; consistency first. Suggest improvements, don't make them unasked. Don't reference other orgs or repos in commits, PRs, or comments without asking.
 
 ## ♻️ Keep This Current
 
-* When you notice a stale rule, a gap, or a practice we keep repeating, end your reply with a **proposed** edit to the relevant section of this file, `host.md`, or the private notes. Don't edit these files unless the user asks or approves.
-
-## 🌊 Personal
-
-* **Style:** Modern Monochrome.
+* When you notice a stale rule, a gap, or a practice we keep repeating, end your reply with a **proposed** edit to the relevant section of this file, `host.md`, `personal/agents.md`, or the private notes. Don't edit these files unless the user asks or approves.

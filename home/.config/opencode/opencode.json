@@ -3,6 +3,7 @@
   "instructions": [
     "~/.config/agents/core.md",
     "~/.config/agents/host.md",
+    "~/.config/personal/agents.md",
     "~/.claude/CLAUDE.private.md"
   ],
   "plugin": [
