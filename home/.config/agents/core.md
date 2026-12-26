@@ -19,7 +19,7 @@ Source of truth for engineering practices, by area. **Keep it simple, easy to un
 * **YAGNI:** No speculative features, abstractions, or config for needs that don't exist yet.
 * **Decide late:** Defer irreversible decisions; prefer choices that are cheap to change.
 * **Build quality in:** Tests and automation ship with the change.
-* **Simplify before done:** Before claiming a non-trivial change is complete, review your diff for anything to delete, flatten, or simplify without changing behavior (staying within your diff in client repos), then re-verify.
+* **Simplify before done:** Write code with the `ponytail` skill. Before claiming a non-trivial change is complete, run `ponytail-review` on your diff, fix what makes it shorter, clearer or easier to maintain without changing behavior (staying within your diff in client repos), then re-verify. Without the skills, do the same review by hand.
 * **Finish before starting:** Limit work in progress; close the current task before opening new threads.
 * **Small PRs:** One concern per PR, reviewable in minutes.
 * **Trunk-based + flags:** Short-lived branches, merge often, ship incomplete work dark behind flags.
@@ -53,7 +53,7 @@ Source of truth for engineering practices, by area. **Keep it simple, easy to un
 * **Hypotheses, not facts:** Name the assumption behind a feature and how it gets validated.
 * **Cheapest test first:** Validate with the lowest-cost experiment (mock, spike, manual process) before a full build.
 * **Thin slices:** Ship the smallest useful vertical slice; avoid big-bang releases.
-* **Buy before build:** Prefer managed services, SaaS, or existing OSS over custom code.
+* **Buy before build:** Before writing non-trivial custom code, look for a managed service, SaaS, or open source project or library that would cut what we maintain. Use one that's actively maintained, license-compatible and smaller to own than the code it replaces; a few lines don't justify a dependency.
 * **Measure it:** Each feature ships with how we'll know it worked.
 * **Evidence over opinion:** Prefer user data, interviews, and usage signals.
 * **Pivot or persevere:** After a slice ships and is measured, decide: continue, change course, or kill.
