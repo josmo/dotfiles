@@ -1,10 +1,10 @@
-eval "$(/opt/homebrew/bin/brew shellenv)"
+[[ -x /opt/homebrew/bin/brew ]] && eval "$(/opt/homebrew/bin/brew shellenv)"
 # Keep nix-darwin packages ahead of Homebrew (brew shellenv prepends /opt/homebrew/bin).
 export PATH="/run/current-system/sw/bin:$PATH"
 
 # PATH, theme and aliases for this person; loads before oh-my-zsh, which reads the theme.
 [[ -r ~/.config/personal/zshrc ]] && source ~/.config/personal/zshrc
-eval "$(fnm env --use-on-cd)"
+command -v fnm >/dev/null && eval "$(fnm env --use-on-cd)"
 
 # TODO: Fix long term to completion-dependent directories permissions
 ZSH_DISABLE_COMPFIX="true"
@@ -53,7 +53,7 @@ dot-adopt() {
 }
 
 
-eval "$(jenv init -)"
+command -v jenv >/dev/null && eval "$(jenv init -)"
 
 
 GPG_TTY=$(tty)

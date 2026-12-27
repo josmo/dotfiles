@@ -58,7 +58,7 @@ so most changes stay in that folder.
 
 6. **Check it** in a new shell: `git config user.email` should print your email.
 
-The shell config expects an Apple Silicon Mac with Homebrew, oh-my-zsh, fnm, jenv and
+The shell config expects an Apple Silicon Mac with oh-my-zsh and
 [fzf-tab-completion](https://github.com/lincheney/fzf-tab-completion).
 
 ## Checks
