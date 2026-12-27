@@ -9,7 +9,8 @@ eval "$(fnm env --use-on-cd)"
 # TODO: Fix long term to completion-dependent directories permissions
 ZSH_DISABLE_COMPFIX="true"
 
-export ZSH="$HOME/.oh-my-zsh"
+# nix-darwin sets ZSH and FZF_TAB_COMPLETION; the fallbacks are for a Mac without it.
+export ZSH="${ZSH:-$HOME/.oh-my-zsh}"
 plugins=(git colored-man-pages colorize gh virtualenv pip python brew macos docker kubectl helm aws fzf npm gradle)
 source $ZSH/oh-my-zsh.sh
 
@@ -58,7 +59,7 @@ eval "$(jenv init -)"
 GPG_TTY=$(tty)
 export GPG_TTY
 
-source $HOME/.oh-my-zsh/custom/plugins/fzf-tab-completion/zsh/fzf-zsh-completion.sh
+source "${FZF_TAB_COMPLETION:-$ZSH/custom/plugins/fzf-tab-completion}/zsh/fzf-zsh-completion.sh"
 
 # Generate tenv completion at startup instead of tracking a generated file.
 command -v tenv >/dev/null && source <(tenv completion zsh)
